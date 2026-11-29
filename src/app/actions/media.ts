@@ -23,11 +23,7 @@ const requestSchema = z.object({
   size: z.number().int().positive(),
 });
 
-export async function requestUpload(
-  kind: UploadKind,
-  contentType: string,
-  size: number,
-): Promise<UploadTicket | { error: string }> {
+export async function requestUpload(kind: UploadKind, contentType: string, size: number): Promise<UploadTicket | { error: string }> {
   const user = await me();
   if (!uploadsEnabled()) return { error: UPLOADS_OFF };
   const input = requestSchema.parse({ kind, contentType, size });

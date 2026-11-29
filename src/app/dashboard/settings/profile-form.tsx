@@ -165,13 +165,7 @@ export function UsernameForm({ current, admin }: { current: string; admin: boole
           Admin access goes by username. Renaming takes it away until ADMIN_USERNAMES lists the new name.
         </p>
       )}
-      <SaveRow
-        dirty={dirty}
-        pending={pending}
-        error={state?.error}
-        disabled={result?.ok === false}
-        onReset={() => setUsername(saved)}
-      />
+      <SaveRow dirty={dirty} pending={pending} error={state?.error} disabled={result?.ok === false} onReset={() => setUsername(saved)} />
     </form>
   );
 }

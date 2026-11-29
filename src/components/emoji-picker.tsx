@@ -5,10 +5,30 @@ import { usePopover } from "./app-shell";
 
 /** A short, Lockin-flavoured set: cheering people on first, then everyday feelings and study things. */
 const EMOJIS = [
-  "🔥", "💪", "🧠", "🎯", "🫡", "👏",
-  "🙌", "💯", "⚡", "🚀", "✨", "😤",
-  "😎", "😂", "🥲", "❤️", "👀", "🙏",
-  "✅", "⏳", "📚", "☕", "🎧", "🌙",
+  "🔥",
+  "💪",
+  "🧠",
+  "🎯",
+  "🫡",
+  "👏",
+  "🙌",
+  "💯",
+  "⚡",
+  "🚀",
+  "✨",
+  "😤",
+  "😎",
+  "😂",
+  "🥲",
+  "❤️",
+  "👀",
+  "🙏",
+  "✅",
+  "⏳",
+  "📚",
+  "☕",
+  "🎧",
+  "🌙",
 ];
 
 const WIDTH = 236;

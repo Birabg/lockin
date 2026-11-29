@@ -154,7 +154,8 @@ export async function changeUsername(_prev: UsernameState, form: FormData): Prom
   try {
     await db.user.update({ where: { id: user.id }, data: { username } });
   } catch (e) {
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return { error: "That username was just taken. Try another." };
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")
+      return { error: "That username was just taken. Try another." };
     throw e;
   }
   revalidatePath("/dashboard", "layout");
