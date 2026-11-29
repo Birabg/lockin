@@ -4,15 +4,7 @@ import { useEffect } from "react";
 import type { ActiveSession } from "@/app/actions/focus";
 import { playChime } from "@/lib/dial-sound";
 import { formatDuration } from "@/lib/time";
-import {
-  GOAL_PROMPT_SEC,
-  activeSeconds,
-  planSeconds,
-  pomodoroOf,
-  pomodoroPhase,
-  sessionTiming,
-  type Pomodoro,
-} from "@/lib/session-math";
+import { GOAL_PROMPT_SEC, activeSeconds, planSeconds, pomodoroOf, pomodoroPhase, sessionTiming, type Pomodoro } from "@/lib/session-math";
 
 const RUNG_KEY = "lockin-goal-rung";
 

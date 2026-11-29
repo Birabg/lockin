@@ -85,7 +85,16 @@ function OffChoice({ on, onPick }: { on: boolean; onPick: () => void }) {
         aria-hidden="true"
         className="grid size-9 shrink-0 place-items-center rounded-full bg-[rgb(244_63_94/0.22)] text-[rgb(253_164_175)] shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]"
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <path d="M11 5 6 9H2v6h4l5 4V5z" />
           <path d="m22 9-6 6M16 9l6 6" />
         </svg>
