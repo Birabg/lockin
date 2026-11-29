@@ -132,16 +132,14 @@ export async function getFocusingNow(limit = 12, viewerId: string | null = null)
   const now = new Date();
   return {
     count: live.length,
-    sessions: live
-      .slice(0, limit)
-      .map(({ label, user, ...s }) => ({
-        label,
-        goalMin: s.goalMin,
-        user,
-        remaining: remainingSeconds(s, now),
-        // enough for a page to keep the time right as it runs, through a Pomodoro's breaks too
-        timing: { ...s, startedAt: s.startedAt.toISOString(), pausedAt: s.pausedAt?.toISOString() ?? null },
-      })),
+    sessions: live.slice(0, limit).map(({ label, user, ...s }) => ({
+      label,
+      goalMin: s.goalMin,
+      user,
+      remaining: remainingSeconds(s, now),
+      // enough for a page to keep the time right as it runs, through a Pomodoro's breaks too
+      timing: { ...s, startedAt: s.startedAt.toISOString(), pausedAt: s.pausedAt?.toISOString() ?? null },
+    })),
   };
 }
 
@@ -207,7 +205,15 @@ async function rankedTotals(range: Range, timeZone: string, take?: (running: num
 
   const sessions = await db.focusSession.findMany({
     where: { status: "ACTIVE", user: eligible },
-    select: { userId: true, startedAt: true, lastBeatAt: true, pausedSec: true, pausedAt: true, ...PLAN_FIELDS, user: { select: { timeZone: true } } },
+    select: {
+      userId: true,
+      startedAt: true,
+      lastBeatAt: true,
+      pausedSec: true,
+      pausedAt: true,
+      ...PLAN_FIELDS,
+      user: { select: { timeZone: true } },
+    },
   });
   const running = sessions.map(({ user, ...s }) => ({ ...s, timeZone: user.timeZone }));
 

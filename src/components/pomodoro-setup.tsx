@@ -36,15 +36,7 @@ const SETTINGS: { key: keyof Pomodoro; label: string; unit: "min" | "rounds" }[]
 ];
 
 /** Focus, break, long break and rounds, each a number with a minus and a plus. */
-export function PomodoroSettings({
-  value,
-  onChange,
-  locked,
-}: {
-  value: Pomodoro;
-  onChange: (p: Pomodoro) => void;
-  locked: boolean;
-}) {
+export function PomodoroSettings({ value, onChange, locked }: { value: Pomodoro; onChange: (p: Pomodoro) => void; locked: boolean }) {
   function step(key: keyof Pomodoro, dir: 1 | -1) {
     const { min, max, step } = POMODORO_LIMITS[key];
     // snap to the step first, so 7 goes to 10 or 5 rather than 12 or 2

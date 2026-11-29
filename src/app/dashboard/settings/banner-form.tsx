@@ -56,7 +56,15 @@ export function BannerForm({ banner, name }: { banner: string | null; name: stri
         <span className="set-banner-tag">Profile banner</span>
       </div>
       <div className="mt-2.5 flex flex-wrap gap-2">
-        <input ref={input} type="file" accept="image/*" onChange={onFile} className="sr-only" aria-label="Choose a banner image" tabIndex={-1} />
+        <input
+          ref={input}
+          type="file"
+          accept="image/*"
+          onChange={onFile}
+          className="sr-only"
+          aria-label="Choose a banner image"
+          tabIndex={-1}
+        />
         <button type="button" onClick={() => input.current?.click()} disabled={pending} className={`${btnGhost} h-9 px-3.5 text-[13px]`}>
           {pending ? "Saving…" : "Upload banner"}
         </button>
