@@ -50,6 +50,8 @@ const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 const FADE_MS = 400;
 /** Long enough for the lock to click shut and its pulse to play before the session takes over. */
 const LOCK_MS = 600;
+/** A little past the 620ms open from setup into the session view, so nothing else renders during it. */
+const HANDOFF_MS = 700;
 
 /** Focused seconds: pauses left out, and a Pomodoro's breaks too. */
 const elapsedSeconds = (s: ActiveSession, now: number) => focusedSeconds(sessionTiming(s), new Date(now));
@@ -385,6 +387,15 @@ export function TimerClient(props: Props) {
     document.title = `${time} · ${brand.name}`;
   }, [hasSession, overtime, reached, clock, now, pomo, asking, onBreak]); // on every tick, because Next puts its own title back when the page refreshes
 
+  // the rest of the dashboard (heartbeat, nav, live counts) catches up in a refresh of its own, so a press never
+  // waits on the whole dashboard re-rendering
+  const refreshTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(refreshTimer.current), []);
+  function refreshSoon(ms: number) {
+    clearTimeout(refreshTimer.current);
+    refreshTimer.current = setTimeout(() => router.refresh(), ms);
+  }
+
   function onStart() {
     setError(null);
     setFadeIn(true);
@@ -403,6 +414,7 @@ export function TimerClient(props: Props) {
         setSession(s);
         setDone(null);
         notifyFocusChange();
+        refreshSoon(HANDOFF_MS); // after the session view has opened, not during it
       } catch (e) {
         endFocusMusic();
         setError(e instanceof Error ? e.message : "Couldn't start");
@@ -455,6 +467,7 @@ export function TimerClient(props: Props) {
         setNow(Date.now());
         setSession(next);
         notifyFocusChange();
+        refreshSoon(0);
       } catch {
         setError("Couldn't update the session. Check your connection and try again.");
       }

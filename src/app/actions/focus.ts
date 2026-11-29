@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -78,11 +79,11 @@ export async function getActiveSession(): Promise<ActiveSession | null> {
 
 /** Starts a session: a plain timer counting down `goalMin`, or a Pomodoro when one is given (its rounds then set the goal). */
 export async function startFocus(goalMin: number, label: string, pomodoro: Pomodoro | null = null): Promise<ActiveSession> {
-  const user = await me();
   const input = startSchema.parse({ goalMin, label });
   const pomo = pomodoroSchema.parse(pomodoro);
-  const existing = await getActiveSession();
-  if (existing) return existing;
+  // clear out dead sessions alongside the sign-in check, so one that timed out doesn't hold the slot. A live one
+  // is caught by the unique activeKey below and joined, which saves a lookup on every start.
+  const [user] = await Promise.all([me(), reapStaleSessions()]);
   try {
     const s = await db.focusSession.create({
       data: {
@@ -93,11 +94,13 @@ export async function startFocus(goalMin: number, label: string, pomodoro: Pomod
         ...(pomo ? { ...pomo, goalMin: pomo.workMin * pomo.rounds } : { goalMin: input.goalMin }),
       },
     });
-    await notifySessionStart(user.id, s.id);
-    revalidatePath("/dashboard", "layout");
+    // followers hear about it after the reply, so the lock doesn't wait on them
+    after(() => notifySessionStart(user.id, s.id).catch((e) => console.error("Session start notice failed", e)));
+    // No revalidatePath here: it would re-render the whole dashboard into this reply, holding the lock shut
+    // and then landing mid-animation. The timer refreshes the page itself once the session view has opened.
     return toActive(s);
   } catch (e) {
-    // another tab started one first: the unique activeKey stops a second, so join that one
+    // one is already running (another tab, or a double press): the unique activeKey stops a second, so join that one
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
       const winner = await db.focusSession.findUnique({ where: { activeKey: user.id } });
       if (winner) return toActive(winner);
@@ -132,7 +135,7 @@ export async function pauseFocus(sessionId: string): Promise<ActiveSession | nul
     where: { id, userId: user.id, status: "ACTIVE", pausedAt: null },
     data: { pausedAt: now, lastBeatAt: now },
   });
-  revalidatePath("/dashboard", "layout");
+  // like start and resume, the timer refreshes the page itself so this reply comes back fast
   const s = await db.focusSession.findFirst({ where: { id, userId: user.id, status: "ACTIVE" } });
   return s ? toActive(s) : null;
 }
@@ -149,7 +152,6 @@ export async function resumeFocus(sessionId: string): Promise<ActiveSession | nu
     where: { id, status: "ACTIVE", pausedAt: s.pausedAt },
     data: { pausedAt: null, pausedSec: { increment: pausedFor }, lastBeatAt: now },
   });
-  revalidatePath("/dashboard", "layout");
   const fresh = await db.focusSession.findFirst({ where: { id, userId: user.id, status: "ACTIVE" } });
   return fresh ? toActive(fresh) : null;
 }
