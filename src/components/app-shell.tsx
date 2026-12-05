@@ -44,6 +44,8 @@ const TITLES: [prefix: string, title: string][] = [
   ["/dashboard/locked-in", "Locked In"],
   ["/dashboard/settings", "Settings"],
   ["/dashboard/quests", "Quests"],
+  ["/dashboard/library", "Library"],
+  ["/dashboard/review", "Review"],
   ["/dashboard/wall", "The wall"],
   ["/dashboard/u/", "Profile"],
 ];
@@ -160,6 +162,8 @@ function TopBar({ data, path }: { data: ChromeData; path: string }) {
             <div className="app-pop absolute top-full right-0 mt-2" data-menu>
               <MenuLink href="/dashboard/wall" icon="comment" label="Wall" path={path} />
               <MenuLink href="/dashboard/quests" icon="target" label="Quests" path={path} />
+              <MenuLink href="/dashboard/library" icon="library" label="Library" path={path} />
+              <MenuLink href="/dashboard/review" icon="cards" label="Review" path={path} />
               <MenuLink href="/dashboard/people" icon="search" label="Find people" path={path} />
               <MenuLink href="/dashboard/locked-in" icon="focusingNow" label="Locked In" path={path} />
               <MenuLink href="/dashboard/buddies" icon="buddies" label="Buddies" path={path} badge={data.activity.buddies} />

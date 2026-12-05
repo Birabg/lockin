@@ -18,7 +18,7 @@ async function me() {
 }
 
 const requestSchema = z.object({
-  kind: z.enum(["avatar", "banner", "timelapse", "photo"]),
+  kind: z.enum(["avatar", "banner", "timelapse", "photo", "book"]),
   contentType: z.string().max(40),
   size: z.number().int().positive(),
 });
