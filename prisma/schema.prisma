@@ -65,6 +65,9 @@ model User {
   muting         Mute[]              @relation("muter")
   mutedBy        Mute[]              @relation("muted")
   adminActions   AdminAction[]
+  books          Book[]
+  flashcards     Flashcard[]
+  cardRuns       CardGeneration[]
 }
 
 /**
@@ -116,34 +119,122 @@ model Mute {
 
 /// One timer run. status: ACTIVE | DONE | ABANDONED
 model FocusSession {
-  id          String    @id @default(cuid())
-  userId      String
-  label       String?
-  goalMin     Int
-  startedAt   DateTime  @default(now())
-  endedAt     DateTime?
-  lastBeatAt  DateTime  @default(now())
-  durationSec Int       @default(0)
-  status      String    @default("ACTIVE")
+  id           String    @id @default(cuid())
+  userId       String
+  label        String?
+  goalMin      Int
+  startedAt    DateTime  @default(now())
+  endedAt      DateTime?
+  lastBeatAt   DateTime  @default(now())
+  durationSec  Int       @default(0)
+  status       String    @default("ACTIVE")
   /// Seconds spent paused so far, not counting a pause still running.
-  pausedSec   Int       @default(0)
+  pausedSec    Int       @default(0)
   /// Set while paused.
-  pausedAt    DateTime?
+  pausedAt     DateTime?
   /// Holds userId while ACTIVE and null after, so the unique index allows one ACTIVE session per user.
-  activeKey   String?   @unique
+  activeKey    String?   @unique
   /// Pomodoro sessions only: all four are null on a plain timer. goalMin is then workMin × rounds, the focus planned.
   /// Focus and breaks take turns, with a long break after every 4th round, and only the focus counts.
   workMin      Int?
   breakMin     Int?
   longBreakMin Int?
   rounds       Int?
+  /// The library chapter this session studied, if it was started from one.
+  chapterId    String?
 
-  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  post Post?
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post    Post?
+  chapter Chapter? @relation(fields: [chapterId], references: [id], onDelete: SetNull)
 
   @@index([userId, startedAt])
   @@index([userId, status])
   @@index([status, lastBeatAt])
+}
+
+/// A PDF or EPUB someone uploaded to study from. Extracted into chapters once, when it's added.
+model Book {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  /// "pdf" or "epub"
+  kind      String
+  /// Where the uploaded file sits in storage.
+  fileKey   String
+  /// SHA-256 of the file, so the same book uploaded twice opens the copy already there.
+  hash      String
+  bytes     Int
+  pages     Int?
+  /// PROCESSING while being read, then READY, or FAILED with a reason in error.
+  status    String   @default("PROCESSING")
+  error     String?
+  createdAt DateTime @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chapters Chapter[]
+
+  @@unique([userId, hash])
+  @@index([userId, createdAt])
+}
+
+/// One study unit of a book: a chapter, or a part of a long one.
+model Chapter {
+  id        String @id @default(cuid())
+  bookId    String
+  position  Int
+  title     String
+  text      String
+  pageStart Int?
+  pageEnd   Int?
+  words     Int
+
+  book     Book             @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  cards    Flashcard[]
+  runs     CardGeneration[]
+  sessions FocusSession[]
+
+  @@index([bookId, position])
+}
+
+/// A question and answer made from a chapter, with its spaced-repetition schedule.
+model Flashcard {
+  id             String    @id @default(cuid())
+  userId         String
+  chapterId      String
+  front          String
+  back           String
+  /// The page the answer comes from, when the book has pages.
+  page           Int?
+  /// When it's next due for review.
+  due            DateTime  @default(now())
+  intervalDays   Float     @default(0)
+  ease           Float     @default(2.5)
+  reps           Int       @default(0)
+  lapses         Int       @default(0)
+  lastReviewedAt DateTime?
+  createdAt      DateTime  @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@index([userId, due])
+  @@index([chapterId])
+}
+
+/// One batch of flashcards made by AI. The ones on Lockin's key count toward the monthly free allowance.
+model CardGeneration {
+  id        String   @id @default(cuid())
+  userId    String
+  chapterId String
+  /// True when it ran on the person's own API key, which doesn't use the allowance.
+  ownKey    Boolean
+  cards     Int
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 /// Focused seconds per user per calendar day in that user's zone. Updated when a session ends.

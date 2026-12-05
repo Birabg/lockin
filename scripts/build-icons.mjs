@@ -61,6 +61,11 @@ const ICONS = {
   report: { line: "flag-linear" },
   block: { line: "forbidden-circle-linear" },
   hide: { line: "eye-closed-linear" },
+  library: { line: "book-2-linear", active: "book-2-bold-duotone" },
+  cards: { line: "layers-linear", active: "layers-bold-duotone" },
+  upload: { line: "upload-linear" },
+  key: { line: "key-linear" },
+  download: { line: "download-minimalistic-linear" },
 };
 
 function body(id) {

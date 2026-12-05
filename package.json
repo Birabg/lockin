@@ -25,15 +25,18 @@
     "email:domains": "node scripts/update-disposable-domains.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@prisma/client": "^6.19.3",
     "arctic": "3.7.0",
     "bcryptjs": "^3.0.2",
+    "fflate": "^0.8.3",
     "jose": "^6.0.10",
     "next": "^16.4.5",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "server-only": "^0.0.1",
     "sharp": "^0.35.5",
+    "unpdf": "^2.2.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { discardFocus, pauseFocus, resumeFocus, startFocus, stopFocus, type ActiveSession } from "@/app/actions/focus";
 import { attachPhoto, attachTimelapse } from "@/app/actions/media";
@@ -93,6 +94,8 @@ type Props = {
   timeZone: string;
   /** The mode picked from the Lock in menu, if the page was opened from it. */
   initialMode: FocusMode | null;
+  /** A chapter from the study library this session is for, if the page was opened from one. */
+  chapter: { id: string; title: string; bookId: string } | null;
 };
 
 export function TimerClient(props: Props) {
@@ -100,7 +103,8 @@ export function TimerClient(props: Props) {
   const router = useRouter();
   const [session, setSession] = useState<ActiveSession | null>(active);
   const [goal, setGoal] = useState(snapMinutes(active?.goalMin ?? 25)); // the dial has no 37 or 8h, and a running session keeps its own
-  const [label, setLabel] = useState(active?.label ?? "");
+  const chapter = active ? null : props.chapter; // a session already running keeps what it was for
+  const [label, setLabel] = useState(active?.label ?? chapter?.title.slice(0, 40).trim() ?? "");
   const [now, setNow] = useState(serverNow); // same value on server and client, so hydration matches
   const [finishing, setFinishing] = useState(false);
   const [note, setNote] = useState("");
@@ -408,7 +412,7 @@ export function TimerClient(props: Props) {
           setRecording(isRecording());
         }
         const lockPlayed = new Promise((done) => setTimeout(done, prefersReducedMotion() ? 0 : LOCK_MS));
-        const [s] = await Promise.all([startFocus(goal, label, mode === "pomodoro" ? pomodoro : null), lockPlayed]);
+        const [s] = await Promise.all([startFocus(goal, label, mode === "pomodoro" ? pomodoro : null, chapter?.id ?? null), lockPlayed]);
         setNow(Date.now());
         captureHandoff(); // where the time sits now, so the session view can open from it
         setSession(s);
@@ -663,10 +667,25 @@ export function TimerClient(props: Props) {
           onPickScene={onPickScene}
           error={error}
           notice={
-            done !== null && (
-              <StagePill strong>
-                <Icon name="check" size={16} /> Logged {formatDuration(done)}
-              </StagePill>
+            done !== null ? (
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <StagePill strong>
+                  <Icon name="check" size={16} /> Logged {formatDuration(done)}
+                </StagePill>
+                {chapter && (
+                  <Link href={`/dashboard/library/${chapter.bookId}#ch-${chapter.id}`}>
+                    <StagePill>
+                      <Icon name="cards" size={16} /> Flashcards for this chapter
+                    </StagePill>
+                  </Link>
+                )}
+              </div>
+            ) : (
+              chapter && (
+                <StagePill className="max-w-[min(80vw,420px)]">
+                  <Icon name="library" size={16} /> <span className="truncate">{chapter.title}</span>
+                </StagePill>
+              )
             )
           }
           settings={
