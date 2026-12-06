@@ -9,6 +9,8 @@ export const UPLOADS = {
   banner: { maxBytes: 2 * 1024 * 1024, types: { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" } },
   timelapse: { maxBytes: 80 * 1024 * 1024, types: { "video/webm": "webm", "video/mp4": "mp4" } },
   photo: { maxBytes: 5 * 1024 * 1024, types: { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" } },
+  /** A PDF or EPUB for the study library. */
+  book: { maxBytes: 50 * 1024 * 1024, types: { "application/pdf": "pdf", "application/epub+zip": "epub" } },
 } as const;
 
 export type UploadKind = keyof typeof UPLOADS;

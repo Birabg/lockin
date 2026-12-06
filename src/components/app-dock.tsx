@@ -12,6 +12,8 @@ import { formatDuration } from "@/lib/time";
 type Pop = "streak" | "more" | "live" | "rank" | "focus";
 
 const MORE = [
+  { href: "/dashboard/library", label: "Library", icon: "library" },
+  { href: "/dashboard/review", label: "Review", icon: "cards" },
   { href: "/dashboard/locked-in", label: "Locked In", icon: "focusingNow" },
   { href: "/dashboard/leaderboard", label: "Leaderboard", icon: "leaderboard" },
   { href: "/dashboard/settings", label: "Settings", icon: "settings" },

@@ -78,18 +78,27 @@ export async function getActiveSession(): Promise<ActiveSession | null> {
 }
 
 /** Starts a session: a plain timer counting down `goalMin`, or a Pomodoro when one is given (its rounds then set the goal). */
-export async function startFocus(goalMin: number, label: string, pomodoro: Pomodoro | null = null): Promise<ActiveSession> {
+export async function startFocus(
+  goalMin: number,
+  label: string,
+  pomodoro: Pomodoro | null = null,
+  chapterId: string | null = null,
+): Promise<ActiveSession> {
   const input = startSchema.parse({ goalMin, label });
   const pomo = pomodoroSchema.parse(pomodoro);
+  const chapter = chapterId === null ? null : idSchema.parse(chapterId);
   // clear out dead sessions alongside the sign-in check, so one that timed out doesn't hold the slot. A live one
   // is caught by the unique activeKey below and joined, which saves a lookup on every start.
   const [user] = await Promise.all([me(), reapStaleSessions()]);
+  // a chapter from the study library, if it's one of theirs; anyone else's is dropped rather than failing the start
+  const ownChapter = chapter && (await db.chapter.count({ where: { id: chapter, book: { userId: user.id } } })) ? chapter : null;
   try {
     const s = await db.focusSession.create({
       data: {
         userId: user.id,
         activeKey: user.id,
         label: input.label || null,
+        chapterId: ownChapter,
         // a Pomodoro's goal is the focus it plans: every round, breaks left out
         ...(pomo ? { ...pomo, goalMin: pomo.workMin * pomo.rounds } : { goalMin: input.goalMin }),
       },
